@@ -4159,17 +4159,23 @@ re_W_rite      _t_ype definition
 
   :config
   (setopt
-   ;; gptel-display-buffer-action '(pop-to-buffer-same-window)
-   ;; gptel-highlight-methods (if (controlling-tty-p) '(margin) '(fringe))
+   gptel-prompt-prefix-alist '((markdown-mode . "> ") (org-mode . "> ") (text-mode . "> "))
+   gptel-display-buffer-action '(pop-to-buffer-same-window)
+   gptel-highlight-methods (if (controlling-tty-p) '(margin) '(fringe))
    gptel-default-mode 'org-mode
-   ;; gptel-track-media t
-   ;; gptel-expert-commands t
+   gptel-track-media t
+   gptel-expert-commands t
    )
 
   ;; Change default prompt
   (setf
    (cdr (assoc 'default gptel-directives))
-   "You are an experienced software engineer assistant. Respond concisely. Prioritize theory. Do not provide code snippets until instructed. Do not repeat entire snippets of code - show only relevant changes, unless instructed otherwise. Do not explain code. Do not replace backticks and other symbols in the code to accommodate for Org-mode - keep the code in source blocks as independent pieces that have nothing to do with Org-mode markup."
+   (concat "You are an experienced software engineer assistant. "
+           "Respond concisely. "
+           "Do not repeat entire snippets of code - show only relevant changes, unless instructed otherwise. "
+           "Do not explain code. "
+           "Do not replace backticks and other symbols in the code to accommodate for Org-mode - "
+           "keep the code in source blocks as independent pieces that have nothing to do with Org-mode markup.")
    )
 
   ;; Sync gptel--system-message with the 'default directive so every new
@@ -4177,18 +4183,78 @@ re_W_rite      _t_ype definition
   ;; AGENTS.md rules without the user having to pick a directive manually.
   (setf gptel--system-message (alist-get 'default gptel-directives))
 
-  ;; Only one * prefix in org-mode
-  (setf (alist-get 'org-mode gptel-prompt-prefix-alist) "* ")
+  (defun gptel-llamacpp ()
+    (interactive)
+    (gptel "*llama*")
+    (display-buffer "*llama*" gptel-display-buffer-action))
+
+  (defvar gptel-to-denote--response nil
+    "Dummy variable to store LLM-generated content.")
+
+  (defun gptel-to-denote--store-response (prompt)
+    "Store the response of PROMPT in `gptel-to-denote--response'."
+    ;; Based on code by Omar Antolín (@oantolin@mathstodon.xyz)
+    (gptel-request prompt
+      :transforms '(gptel--transform-add-context)
+      :callback
+      (lambda (response info)
+        (if (null response)
+            (error "gptel failed with status %s and error message:\n%S"
+                   (plist-get info :status)
+                   (plist-get (plist-get info :error) :message))
+	        (setq gptel-to-denote--response response)))))
+
+  (defun gptel-to-denote--generate-title (content)
+    "Generate a Denote title based on the TEXT."
+    (let* ((prompt (concat "Generate a very short one-line title for this note "
+			                     "(don't use any special characters):\n"
+			                     content)))
+      (gptel-to-denote--store-response prompt)
+      gptel-to-denote--response))
+
+  (defun gptel-to-denote--generate-keywords (content)
+    "Generate a Denote title based on the TEXT."
+    (let* ((prompt (concat "Generate up to three keywords from the following text: "
+			                     "(don't use any special characters):\n"
+			                     content)))
+      (gptel-to-denote--store-response prompt)
+      gptel-to-denote--response))
+
+  (defun gptel-to-denote ()
+    (interactive)
+    (require 'denote)
+    (setq gptel-to-denote--response "")
+    (let* ((content (buffer-substring-no-properties (point-min) (point-max)))
+           (short-content (substring content 0 8000))
+           (title (gptel-to-denote--generate-title short-content))
+           (keywords (string-split (gptel-to-denote--generate-keywords short-content) " "))
+           (date (current-time))
+           (id (format-time-string denote-date-identifier-format date))
+           (front-matter (denote--format-front-matter title date keywords id "" 'org))
+           (file (denote-format-file-name denote-directory id keywords title ".org" ""))
+           )
+      (find-file file)
+      (insert front-matter)
+      (insert content)
+      (goto-char (point-min))
+      (end-of-line)
+      ))
 
   :hook
   ;; (gptel-post-stream-hook . gptel-auto-scroll)
   (gptel-post-response-functions . gptel-end-of-response)
   (gptel-mode-hook . visual-line-mode)
 
-  :bind (:map gptel-mode-map
-              ("C-c C-c" . gptel-send)
-              ("C-c C-g" . gptel-abort))
+  :bind
+  (("M-g q"    . gptel-llamacpp)
+   :map gptel-mode-map
+   ("M-g q"   . gptel-menu)
+   ("<f2>"    . gptel-to-denote)
+   ("C-c C-c" . gptel-send)
+   ("C-c C-g" . gptel-abort))
 )
+
+
 
 ;;; Package: misc/gptel (Models)
 
@@ -4196,12 +4262,12 @@ re_W_rite      _t_ype definition
   :after gptel
 
   :config
-  (when (locate-file "gemma4.sh" exec-path)
+  (when (locate-file "llm.sh" exec-path)
     (setopt gptel-model 'llama
             gptel-backend (gptel-make-openai "llama"
                             :stream t
                             :protocol "http"
-                            :host "localhost:8080"
+                            :host "localhost:47111"
                             :models '(llama))))
 
   ;; (gptel-make-openai "llamacpp-t14"
