@@ -4428,6 +4428,72 @@ Edit freely."
 
 
 
+;;; Package: org/denote
+
+;; https://protesilaos.com/emacs/denote
+
+
+(use-package denote
+  :ensure t
+  :commands (denote--format-front-matter denote-format-file-name)
+  :defines (denote-date-identifier-format denote-directory)
+
+  :custom
+  (denote-directory (expand-file-name "~/Sync/Denote/"))
+  (denote-known-keywords '("emacs" "bazel" "os"))
+
+  ;; Pick dates, where relevant, with Org's advanced interface:
+  (denote-date-prompt-use-org-read-date t)
+
+  ;; Specify how many prompts we get
+  (denote-prompts '(title keywords))
+  (denote-sort-dired-extra-prompts nil) ;; was '(sort-by-component reverse-sort)
+  (denote-rename-confirmations nil) ;; was '(rewrite-front-matter modify-file-name)
+
+  ;; Use a ':' instead of a T to make separation between date and time more clear
+  (denote-date-identifier-format "%Y%m%d:%H%M%S")
+  (denote-date-identifier-regexp "\\([0-9]\\{8\\}\\)\\(:[0-9]\\{6\\}\\)")
+
+  (denote-history-completion-in-prompts nil)
+
+  :config
+  ;; Automatically rename Denote buffers when opening them so that
+  ;; instead of their long file name they have, for example, a literal
+  ;; "[D]" followed by the file's title. Read the docstring of
+  ;; `denote-rename-buffer-format' for how to modify this.
+  (denote-rename-buffer-mode 1)
+
+  :hook
+  (dired-mode . denote-dired-mode)
+
+  :bind
+  (:map global-map
+   ("C-c n n" . denote)
+   ("C-c n d" . denote-dired)
+   ("C-c n g" . denote-grep)
+   ;; I intend to use Denote with a variety of file types, so it is
+   ;; easier to bind the link-related commands to the `global-map', as
+   ;; shown here. Otherwise I'd follow the same pattern for
+   ;; `org-mode-map', `markdown-mode-map', and/or `text-mode-map'.
+   ("C-c n l" . denote-link)
+   ("C-c n L" . denote-add-links)
+   ("C-c n b" . denote-backlinks)
+   ;; `denote-rename-file' can work from any context, not just Dired
+   ;; bufffers. That is why we bind it here to the `global-map'.
+   ("C-c n r" . denote-rename-file-using-front-matter)
+   ("C-c n R" . denote-rename-file)
+   ("C-c n D" . denote-rename-file-date)
+
+   :map dired-mode-map
+    ("C-c C-d C-i" . denote-dired-link-marked-notes)
+    ("C-c C-d C-r" . denote-dired-rename-files)
+    ("C-c C-d C-k" . denote-dired-rename-marked-files-with-keywords)
+    ("C-c C-d C-R" . denote-dired-rename-marked-files-using-front-matter)
+   )
+)
+
+
+
 ;;; Package: org/org
 
 ;; If you use `org' and don't want your org files in the default location below,
