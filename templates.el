@@ -210,3 +210,8 @@ rustic-mode
 bazel-starlark-mode
 
 (dbg "x = ctx" n> "print(type(x))" n> "print(x)" n> "for k in dir(x):" n> "if k in ('aspect_ids','build_setting_value','rule','tree_relative_path'): continue" n> "v = getattr(x, k)" n> "print(k, type(v), v)")
+
+bazel-build-mode
+
+(sel "select({" n> p n> "\"//conditions:default\": " p "," n > "})" >)
+(vis "visibility = [\"//visibility:public\"],")
