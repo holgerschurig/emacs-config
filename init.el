@@ -2783,6 +2783,9 @@ re_W_rite      _t_ype definition
   ;; nicer diffs
   (magit-diff-refine-hunk 'all)
 
+  ;; but don't show the diff automatically, as this can become slow
+  (magit-commit-show-diff nil)
+
   ;; Switch repositories with magit-list-repositories
   (magit-repository-directories
    '(
