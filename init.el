@@ -4525,6 +4525,8 @@ Edit freely."
 
   (denote-history-completion-in-prompts nil)
 
+  (denote-buffer-name-prefix "denote:")
+
   :config
   ;; Automatically rename Denote buffers when opening them so that
   ;; instead of their long file name they have, for example, a literal
@@ -4619,6 +4621,7 @@ Edit freely."
   ("C-c l"   . org-store-link)
   ("C-c C-l" . org-insert-link)
 )
+
 
 
 ;;; Package: org/org-agenda
