@@ -7,9 +7,6 @@
 
 ;;; Directories
 
-(when (native-comp-available-p)
-  (startup-redirect-eln-cache (locate-user-emacs-file  "var/")))
-
 (setq custom-theme-directory (locate-user-emacs-file "themes/"))
 (setq custom-file (locate-user-emacs-file "custom.el"))
 

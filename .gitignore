@@ -6,3 +6,4 @@
 /elpaca
 # Many Emacs files like savehist, saveplace, but also the eln-cache (Emacs Native Compilation)
 /var
+/eln-cache
