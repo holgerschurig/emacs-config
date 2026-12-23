@@ -1434,6 +1434,15 @@ The DWIM behaviour of this command is as follows:
 )
 
 
+;;; Package: core/treesit
+
+(use-package treesit
+  :custom
+  (treesit-enabled-modes t)
+  (treesit-auto-install-grammar 'always)
+)
+
+
 
 ;;; Package: core/uniqify
 
