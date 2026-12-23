@@ -78,7 +78,7 @@ Unlike `setopt', this won't needlessly pull in dependencies."
 ;;                        M-x elpaca-manager
 ;; Look for changes: f x  (fetch, execute)
 ;; Merging them:     m x  (merge, execute)
-;; or directly: p m       (pull, execute)
+;; or directly:      p x  (pull, execute)
 
 (defvar elpaca-installer-version 0.12)
 (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
