@@ -7,8 +7,12 @@ UID := $(shell id -u)
 #
 #  Tree Sitter
 #
+#  Disable this on Debian since I use Debian SID and that has a good enought
+#  treesitter
+#
 #############################################################################
 
+ifeq ("$(wildcard /etc/debian_version)","")
 
 # Get / Pull tree-sitter
 
@@ -60,7 +64,7 @@ help::
 
 help::
 	@echo
-
+endif
 
 
 
