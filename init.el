@@ -401,6 +401,14 @@ If there are two windows displayed, act like \"C-x o\"."
 
 
 
+;;; Package: core/completion-preview
+
+(use-package completion-preview
+  :delight
+  :init
+  (global-completion-preview-mode 1)
+)
+
 ;;; Package: core/custom
 
 ;; I have never seen a user say "no" to loading a theme they have
@@ -2870,7 +2878,7 @@ re_W_rite      _t_ype definition
   ;; 13. Signature help documentation
   (lsp-signature-render-documentation t)
   ;; 14. Completion
-  (lsp-completion-provider :none) ;; needs to be :none if we use corfu, because otherwise LSP wants to configure company-mode ...
+  (lsp-completion-provider :none) ;; otherwise LSP wants to configure company-mode ...
   ;; 15. Completion item detail
   (lsp-completion-show-detail nil)
   ;; 16. Completion item kind
@@ -2957,8 +2965,6 @@ re_W_rite      _t_ype definition
   :hook
   (lsp-mode-hook . lsp-enable-which-key-integration)
   ;; (lsp-mode . lsp-ui-mode)
-  ;; (lsp-mode . corfu-mode)
-  ;; (lsp-mode . corfu-popupinfo-mode)
   (lsp-mode-hook . completion-preview-mode)
   (lsp-configure-hook . my-lsp-configure-hook)
 )
@@ -3311,7 +3317,6 @@ re_W_rite      _t_ype definition
     ;;                                           #'cape-elisp-symbol))
     ;;   (setq-local completion-at-point-functions '(my-elisp-capf t)))
     (setq-local completion-at-point-functions '(tempel-expand elisp-completion-at-point t))
-    ;; (corfu-mode)
     (completion-preview-mode)
     (add-to-list 'imenu-generic-expression
                  '("Section" "^;;[;]\\{1,8\\} \\(.*$\\)" 1)))
@@ -3803,44 +3808,6 @@ re_W_rite      _t_ype definition
 )
 
 
-
-;;; Package: completion/corfu (disabled)
-
-;; https://github.com/minad/corfu
-
-(use-package corfu
-  :disabled t ;; try completion-preview-mode for now
-  :defer t
-  :commands (corfu-mode)
-
-  :custom
-  (corfu-cycle t)
-  (corfu-auto t)
-  (corfu-auto-prefix 2)
-  (corfu-auto-delay 0.5) ;; 0 would interfere with tempel
-  (corfu-popupinfo-delay '(0.5 . 0.2))
-  (corfu-preview-current 'insert)
-  (corfu-preselect 'prompt)
-  (corfu-on-exact-match nil)
-
-  :bind (:map corfu-map
-              ;; these two would interfere with tempel, use cursor keys instead
-              ;; ("TAB"        . corfu-next)
-              ;; ([tab]        . corfu-next)
-              ;; And then don't use them either, for symetry reasons
-              ;; ("S-TAB"      . corfu-previous)
-              ;; ([backtab]    . corfu-previous)
-
-              ("RET"        . corfu-insert)
-              ("S-<return>" . corfu-insert))
-
-  :config
-  (corfu-history-mode)
-)
-
-
-
-;; https://github.com/LuigiPiucco/nerd-icons-corfu
 
 ;;; Package: completion/orderless
 
