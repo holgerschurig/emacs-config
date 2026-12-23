@@ -3301,6 +3301,18 @@ re_W_rite      _t_ype definition
 
 
 
+;;; Package: prog/json5
+
+(use-package json5-ts-mode
+  :ensure t
+  :defer t
+  :init
+  (add-to-list 'treesit-language-source-alist
+               '(json5 "https://github.com/Joakker/tree-sitter-json5"))
+  (treesit-ensure-installed 'json5)
+)
+
+
 ;;; Package: prog/lisp-mode
 
 (use-package lisp-mode
