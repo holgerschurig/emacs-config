@@ -1247,10 +1247,11 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
 
 (defun my-previous-error (&optional arg)
   (interactive)
-  (let ((p))
+  (let ((start (point))
+        (p))
     (when (and (boundp 'flycheck-mode) flycheck-mode)
       (ignore-errors
-        (save-excursion (call-interactively #'flycheck-prev-error arg)
+        (save-excursion (call-interactively #'flycheck-previous-error arg)
                         (cl-pushnew (point) p))))
     (when (and (boundp 'flymake-mode) flymake-mode)
       (ignore-errors
@@ -1267,8 +1268,11 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
     (ignore-errors
       (save-excursion (call-interactively #'previous-error arg)
                       (cl-pushnew (point) p)))
+    ;; Go to the nearest error before point, ignore checkers that didn't
+    ;; move or that wrapped around
+    (setq p (seq-filter (lambda (pos) (< pos start)) p))
     (unless (null p)
-      (goto-char (apply 'min p)))))
+      (goto-char (apply 'max p)))))
 
 (bind-key "<f8>"    #'my-next-error)
 (bind-key "S-<f8>"  #'my-previous-error)
