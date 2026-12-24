@@ -4551,6 +4551,8 @@ Edit freely."
 
 ;; https://github.com/manzaltu/claude-code-ide.el
 
+(declare-function claude-code-ide-emacs-tools-setup "claude-code-ide")
+
 (use-package claude-code-ide
   :ensure t
   :defer t
