@@ -4822,16 +4822,10 @@ Edit freely."
     (progn ;save-window-excursion
       (save-excursion
         (unless (org2hugo-ensure-properties)
-          (let ((title (org-entry-get nil "TITLE" t))
-                (file "/tmp/blog.md") ;; TODO
-                (blog
-                 ))
-
-            ;; Create block
-            (end-of-line)
-            (search-backward ":EXPORT_HUGO_SECTION:")
-            (org-hugo-export-wim-to-md)
-            )))))
+          ;; Create block
+          (end-of-line)
+          (search-backward ":EXPORT_HUGO_SECTION:")
+          (org-hugo-export-wim-to-md)))))
 
   (bind-key "C-c h" #'org2hugo org-mode-map)
 )
