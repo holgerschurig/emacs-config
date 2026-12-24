@@ -2810,6 +2810,17 @@ re_W_rite      _t_ype definition
 
 
 
+;;; Package: ide/ghostel
+
+;; https://github.com/dakra/ghostel
+
+(use-package ghostel
+  :ensure t
+  :defer t
+)
+
+
+
 ;;; Package: ide/git-commit
 
 (use-package git-commit
@@ -4535,6 +4546,21 @@ Edit freely."
   ;; :hook (org-mode . ob-gptel-setup-completions)
 )
 
+
+;;; Package: misc/claude-code-ide
+
+;; https://github.com/manzaltu/claude-code-ide.el
+
+(use-package claude-code-ide
+  :ensure t
+  :defer t
+  :vc (:url "https://github.com/manzaltu/claude-code-ide.el" :rev :newest)
+  :bind ("M-g a" . claude-code-ide-menu)
+  :config
+  (claude-code-ide-emacs-tools-setup) ;; set up MCP
+  :custom
+  (claude-code-ide-terminal-backend 'ghostel)
+)
 
 
 ;;; Package: misc/persist
