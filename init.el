@@ -739,15 +739,16 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
 ;; windows without focus by itself, so no need to do that in Emacs via
 ;; font-lock games.
 
+(defun highlight-focus:app-focus-change ()
+  "Enable font-lock only while one of the Emacs frames has focus."
+  (global-font-lock-mode
+   (if (seq-some #'frame-focus-state (frame-list)) 1 -1)))
+
+(defvar is-way)
+
 (unless is-way
-  (defun highlight-focus:app-focus-in ()
-    (global-font-lock-mode 1))
-
-  (defun highlight-focus:app-focus-out ()
-    (global-font-lock-mode -1))
-
-  (add-hook 'focus-in-hook  #'highlight-focus:app-focus-in)
-  (add-hook 'focus-out-hook #'highlight-focus:app-focus-out))
+  (add-function :after after-focus-change-function
+                #'highlight-focus:app-focus-change))
 
 
 
