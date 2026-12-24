@@ -88,6 +88,8 @@ Unlike `setopt', this won't needlessly pull in dependencies."
                               :ref nil :depth 1 :inherit ignore
                               :files (:defaults "elpaca-test.el" (:exclude "extensions"))
                               :build (:not elpaca-activate)))
+(declare-function elpaca-generate-autoloads "elpaca")
+
 (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
        (build (expand-file-name "elpaca/" elpaca-builds-directory))
        (order (cdr elpaca-order))
@@ -116,6 +118,10 @@ Unlike `setopt', this won't needlessly pull in dependencies."
     (require 'elpaca)
     (elpaca-generate-autoloads "elpaca" repo)
     (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
+;; The byte-compiler needs to know that `elpaca' is a macro
+(eval-when-compile (require 'elpaca nil 'noerror))
+(declare-function elpaca-process-queues "elpaca")
+
 (add-hook 'after-init-hook #'elpaca-process-queues)
 ;; (elpaca `(,@elpaca-order))
 
@@ -123,6 +129,8 @@ Unlike `setopt', this won't needlessly pull in dependencies."
 (setq emacs-version "31.0")
 (elpaca `(,@elpaca-order))
 (setq emacs-version "31.0.50")
+
+(declare-function elpaca-use-package-mode "elpaca-use-package")
 
 ;; Install use-package support
 (elpaca elpaca-use-package
@@ -216,6 +224,8 @@ that point."
 
 
 ;;; Package: core/browse-url
+
+(defvar is-mac)
 
 ;; see https://www.emacswiki.org/emacs/BrowseUrl#h5o-7
 (use-package browse-url
@@ -462,7 +472,7 @@ If there are two windows displayed, act like \"C-x o\"."
   (advice-add
    'dictionary-lookup-definition
    :after
-   (lambda (&rest r)
+   (lambda (&rest _)
      (delete-other-windows)))
 
   :bind
@@ -560,6 +570,8 @@ If there are two windows displayed, act like \"C-x o\"."
 
 ;;; Package: core/eshell
 
+(declare-function eshell/addpath "esh-ext")
+
 (use-package eshell
   :commands eshell
 
@@ -572,6 +584,13 @@ If there are two windows displayed, act like \"C-x o\"."
   (eshell/addpath "~/.local/bin")
   (eshell/addpath "~/bin")
 )
+
+(declare-function eshell/alias "em-alias")
+(declare-function eshell-read-aliases-list "em-alias")
+(declare-function eshell/cd "em-dirs")
+(declare-function eshell/clear-scrollback "esh-mode")
+(declare-function eshell-send-input "esh-mode")
+(declare-function f-directory-p "f")
 
 (use-package em-alias
   :defer t
@@ -1220,6 +1239,11 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
   (interactive)
   (setq my--jinx-navigate (not my--jinx-navigate)))
 
+(declare-function flycheck-next-error "flycheck")
+(declare-function flymake-goto-next-error "flymake")
+(declare-function jinx-next "jinx")
+(declare-function spell-fu-goto-next-error "spell-fu")
+
 (defun my-next-error (&optional arg)
   (interactive)
   (let ((p))
@@ -1244,6 +1268,11 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
                       (cl-pushnew (point) p)))
     (unless (null p)
       (goto-char (apply 'min p)))))
+
+(declare-function flycheck-previous-error "flycheck")
+(declare-function flymake-goto-prev-error "flymake")
+(declare-function jinx-previous "jinx")
+(declare-function spell-fu-goto-previous-error "spell-fu")
 
 (defun my-previous-error (&optional arg)
   (interactive)
@@ -1807,6 +1836,8 @@ The DWIM behaviour of this command is as follows:
 ;; This package allows interactive modification of color values. I don't use a
 ;; keybinding, just M-x kurecolor if you need it.
 
+(defvar casual-kurecolor-tmenu)
+
 (use-package kurecolor
   :ensure t
   :defer t
@@ -1987,6 +2018,9 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 
 ;; https://protesilaos.com/emacs/pulsar
 
+(declare-function pulsar-recenter-top "pulsar")
+(declare-function pulsar-reveal-entry "pulsar")
+
 (use-package pulsar
   :ensure t
   :commands (pulsar-pulse-line)
@@ -2027,6 +2061,8 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 
 ;; https://depp.brause.cc/shackle/
 
+(declare-function shackle-mode "shackle")
+
 (use-package shackle
   :ensure t
 
@@ -2062,6 +2098,8 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 
 
 ;;; Package: gui/transient
+
+(declare-function transient-bind-q-to-quit "transient")
 
 ; We need to :ensure this so that elpaca loads it, the bundled transient is too old
 (use-package transient
@@ -2133,6 +2171,8 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 
 ;; Jump to char(s): M-j <quickly enter char(s)> <wait 0.2s> <enter highligher>
 ;; Action:          M-j <quickly enter char(s)> <wait 0.2s> <enter action> <enter highligher>
+
+(declare-function ring-ref "ring")
 
 (use-package avy
   :ensure t
@@ -2252,6 +2292,8 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 ;; generally hit "C-, C-h" to get help on available actions, which sometimes
 ;; display more entries than which-keys
 ;; Switch scope with                "C-; C-;"
+
+(declare-function embark-keymap-prompter "embark")
 
 (use-package embark
   :ensure t
@@ -2532,6 +2574,8 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
 
 
 ;;; Package: ide/compile
+
+(declare-function my-compile-autoclose "init")
 
 (use-package compile
   :defer t
@@ -2860,6 +2904,11 @@ re_W_rite      _t_ype definition
 ;; https://emacs-lsp.github.io/lsp-mode/
 ;; https://emacs-lsp.github.io/lsp-mode/tutorials/how-to-turn-off/  <-- shows what LSP displays
 
+
+(defvar lsp-headerline-breadcrumb-mode)
+(defvar lsp-modeline-code-actions-mode)
+(defvar lsp-ui-sideline-mode)
+(declare-function casual-lib-checkbox-label "casual-lib")
 
 (use-package lsp-mode
   :ensure t
@@ -3310,6 +3359,8 @@ re_W_rite      _t_ype definition
 
 ;;; Package: prog/json5
 
+(declare-function treesit-ensure-installed "treesit")
+
 (use-package json5-ts-mode
   :ensure t
   :defer t
@@ -3461,6 +3512,8 @@ re_W_rite      _t_ype definition
 
 ;;; Package: prog/plantuml
 
+(defvar org-plantuml-jar-path)
+
 (use-package plantuml-mode
   :ensure t
   :defer t
@@ -3515,6 +3568,8 @@ re_W_rite      _t_ype definition
 (use-package casual
   :ensure t
 )
+
+(declare-function lsp-completion-at-point "lsp-completion")
 
 (use-package rustic
   :ensure t
@@ -4011,6 +4066,9 @@ re_W_rite      _t_ype definition
 
 ;;; Package: misc/ibuffer
 
+(declare-function ibuffer-auto-mode "ibuf-ext")
+(declare-function ibuffer-switch-to-saved-filter-groups "ibuf-ext")
+
 (use-package ibuffer
   :defer t
 
@@ -4149,6 +4207,14 @@ re_W_rite      _t_ype definition
 ;; llama.cpp      https://github.com/ggml-org/llama.cpp/releases
 ;; Blog           https://poyo.co/note/20260202T150723/
 ;;
+
+(defvar denote-date-identifier-format)
+(defvar denote-directory)
+(declare-function denote--format-front-matter "denote")
+(declare-function denote-format-file-name "denote")
+(declare-function gptel-request "gptel-request")
+(declare-function gptel-to-denote--create "init")
+(declare-function gptel-to-denote--request "init")
 
 (use-package gptel
   :ensure t
@@ -4353,6 +4419,9 @@ re_W_rite      _t_ype definition
 )
 
 ;;; Package: misc/gptel (Presets)
+
+(declare-function gptel-make-preset "gptel")
+(declare-function gptel-preset "gptel-transient")
 
 (use-package gptel
   :after gptel
@@ -4784,6 +4853,12 @@ Edit freely."
   (org-hugo-base-dir "~/src/hpg/")
 )
 
+(declare-function org-current-time "org")
+(declare-function org-entry-get "org")
+(declare-function org-entry-put "org")
+(declare-function org-fold-hide-drawer-toggle "org-fold")
+(declare-function org2hugo-ensure-properties "init")
+
 (with-eval-after-load 'org
   (defun org2hugo-ensure-properties ()
     (let ((mandatory `(("EXPORT_HUGO_SECTION" . "en")
@@ -4810,7 +4885,7 @@ Edit freely."
         (forward-line 1)
         (beginning-of-line 1)
         (when (looking-at org-drawer-regexp)
-          (org-flag-drawer nil))
+          (org-fold-hide-drawer-toggle 'off 'noerror))
         ;; And now move to the drawer property
         (search-forward (concat ":" first ":"))
         (end-of-line))
@@ -4994,6 +5069,8 @@ Edit freely."
 
 ;; prevents `elpaca-after-init-hook` from running more than once.
 (setq elpaca-after-init-time (or elpaca-after-init-time (current-time)))
+(declare-function elpaca-wait "elpaca")
+
 (elpaca-wait)
 
 
@@ -5008,7 +5085,11 @@ Edit freely."
       show-paren-when-point-inside-paren t
       show-paren-when-point-in-periphery t)
 
+(defvar whitespace-line-column)
+
 (setq whitespace-line-column nil)  ; whitespace-mode
+
+(defvar rainbow-delimiters-max-face-count)
 
 ;; I reduced the default value of 9 to simplify the font-lock keyword,
 ;; aiming to improve performance. This package helps differentiate
