@@ -942,8 +942,6 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
     (bind-key "s-c" #'kill-ring-save)    ;; emulate Command-C
     (bind-key "s-x" #'kill-region)       ;; emulate Command-X
     (bind-key "s-v" #'yank)              ;; emulate Command-V
-    (bind-key "s-a" #'mark-hwole-buffer) ;; emulate Command-A
-    (bind-key "s-z" #'undo)              ;; emulate Command-Z
     (bind-key "s-a" #'mark-whole-buffer) ;; emulate Command-A
     (bind-key "s-z" #'undo)              ;; emulate Command-Z
     ;; Alt key
