@@ -167,10 +167,10 @@ Unlike `setopt', this won't needlessly pull in dependencies."
 
 ;;; Package: core/align
 
-(defadvice align-regexp (around align-regexp-with-spaces activate)
-  "Make `align-regexp` not use tabs."
+(define-advice align-regexp (:around (orig-fun &rest args) with-spaces)
+  "Make `align-regexp' not use tabs."
   (let ((indent-tabs-mode nil))
-    ad-do-it))
+    (apply orig-fun args)))
 
 
 
@@ -1207,9 +1207,8 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
 ;; error text without an active region.
 ;; http://www.emacswiki.org/emacs/DefaultKillingAndYanking#toc2
 
-(defadvice kill-region (before unix-werase activate compile)
-  "When called interactively with no active region, delete a single word
-  backwards instead."
+(define-advice kill-region (:before (&rest _) unix-werase)
+  "When called interactively with no active region, delete a word backwards."
   (interactive
    (if mark-active (list (region-beginning) (region-end))
      (list (save-excursion (backward-word 1) (point)) (point)))))
