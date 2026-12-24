@@ -404,7 +404,7 @@ If there are two windows displayed, act like \"C-x o\"."
 ;;; Package: core/completion-preview
 
 (use-package completion-preview
-  :delight
+  :delight completion-preview-mode
   :init
   (global-completion-preview-mode 1)
 )
@@ -2617,6 +2617,7 @@ successfully sets indent_style/indent_size.")
 (use-package dtrt-indent
   :ensure t
   :unless noninteractive
+  :delight
   :commands (dtrt-indent-mode)
 
   :config
@@ -4103,6 +4104,7 @@ re_W_rite      _t_ype definition
 (use-package jinx
   :ensure t
   :defer t
+  :delight
 
   :commands (jinx-mode)
 
