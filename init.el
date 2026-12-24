@@ -1123,12 +1123,14 @@ prints a message in the minibuffer.  Instead, use `set-buffer-modified-p'."
 
 ;;; Package: core/server
 
+(declare-function server-running-p "server")
+
 (use-package server
   :if (display-graphic-p)
   :defer 1
 
   :config
-  (let (name (getenv "EMACS_SERVER_NAME"))
+  (let ((name (getenv "EMACS_SERVER_NAME")))
     (when name (setq server-name name)))
   (unless (server-running-p)
     (server-start)))
