@@ -2281,10 +2281,12 @@ cursor must be sitting over a CSS-like color string, e.g. \"#ff008c\"."
   (setq prefix-help-command #'embark-prefix-help-command)
 
   ;; Make some actions work without a special query
-  (assq-delete-all 'delete-file                   embark-pre-action-hooks)
-  (assq-delete-all 'delete-directory              embark-pre-action-hooks)
-  (assq-delete-all 'kill-buffer                   embark-pre-action-hooks)
-  (assq-delete-all 'embark-kill-buffer-and-window embark-pre-action-hooks)
+  (dolist (action '(delete-file
+                    delete-directory
+                    kill-buffer
+                    embark-kill-buffer-and-window))
+    (setq embark-pre-action-hooks
+          (assq-delete-all action embark-pre-action-hooks)))
 
   ;; Keep Embark from trying to insert current selection into a y-or-n prompt
   (setq y-or-n-p-use-read-key t)
